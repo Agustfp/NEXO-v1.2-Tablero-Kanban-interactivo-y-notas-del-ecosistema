@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>NEXO // ECOSISTEMA V1.2</title>
+
+  <!-- Fuente Inter y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            amoled: {
+              bg: '#000000',
+              card: '#0a0a0c',
+              elevated: '#141418',
+              border: '#1c1c21',
+              text: '#f4f4f6',
+              muted: '#8e8e93',
+              accent: '#38bdf8',
+              warn: '#f59e0b',
+              warnText: '#fbbf24',
+              success: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tokens Base del Ecosistema Personal V1.2 */
+    :root {
+      --bg-primary: #000000;
+      --bg-surface: #0a0a0c;
+      --bg-elevated: #141418;
+      --border-subtle: #1c1c21;
+      --text-primary: #f4f4f6;
+      --text-secondary: #8e8e93;
+      --accent-primary: #38bdf8;
+      --radius-card: 18px;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Modales sólidos sin backdrop-filter: blur() para fluidez instantánea del teclado en HyperOS */
+    .modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.90);
+      min-height: 100dvh;
+    }
+
+    .modal-sheet {
+      -webkit-overflow-scrolling: touch;
+      max-height: 90dvh;
+      border-radius: 20px;
+    }
+
+    /* Superficies AMOLED V1.2 */
+    .amoled-surface {
+      background-color: #0a0a0c;
+      border: 1px solid #1c1c21;
+      border-radius: 18px;
+    }
+
+    /* Tarjeta Kanban y Arrastre aislado exclusivamente al asa .drag-handle */
+    .task-card {
+      background-color: #0a0a0c;
+      border: 1px solid #1c1c21;
+      border-radius: 18px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .task-card.is-dragging-source {
+      opacity: 0.30;
+      border-style: dashed;
+      border-color: #38bdf8;
+    }
+
+    .drag-handle {
+      touch-action: none;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background-color: #141418;
+      border: 1.5px solid #38bdf8;
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.95);
+      transform: scale(1.02);
+      opacity: 0.96;
+    }
+
+    .drop-zone-pill {
+      border-radius: 18px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .drop-zone-pill.drop-hover {
+      background-color: rgba(56, 189, 248, 0.18) !important;
+      border-color: #38bdf8 !important;
+      color: #f4f4f6 !important;
+      transform: scale(1.02);
+    }
+
+    .card-drop-target-top {
+      border-top: 2px solid #38bdf8 !important;
+    }
+  </style>
+</head>
+<body class="bg-amoled-bg text-amoled-text flex justify-center selection:bg-amoled-accent/30">
+
+  <!-- Contenedor Principal -->
+  <main class="w-full max-w-md md:max-w-5xl px-4 pt-5 pb-24 flex flex-col gap-3.5">
+
+    <!-- 1. Encabezado Unificado con ATMOS Clima -->
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-amoled-accent shadow-[0_0_8px_#38bdf8] shrink-0"></span>
+        <span class="font-mono text-[11px] font-medium tracking-[0.13em] uppercase text-amoled-muted truncate">
+          NEXO <span class="text-amoled-border mx-0.5">//</span> ECOSISTEMA V1.2
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Botón Búsqueda Rápida -->
+        <button id="btn-toggle-search" type="button" title="Buscar tarjetas"
+          class="w-9 h-9 rounded-full bg-amoled-card border border-amoled-border flex items-center justify-center text-amoled-text hover:border-amoled-accent/60 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <!-- Botón Resumen WhatsApp -->
+        <button id="btn-whatsapp-summary" type="button" title="Copiar resumen para WhatsApp"
+          class="w-9 h-9 rounded-full bg-amoled-card border border-amoled-border flex items-center justify-center text-emerald-400 hover:border-emerald-400/60 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        </button>
+
+        <!-- Botón Respaldo JSON -->
+        <button id="btn-backup" type="button" title="Exportar / Importar JSON"
+          class="w-9 h-9 rounded-full bg-amoled-card border border-amoled-border flex items-center justify-center text-amoled-text hover:border-amoled-accent/60 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+
+        <!-- Botón Nueva Tarjeta -->
+        <button id="btn-new-task" type="button" title="Nueva tarjeta"
+          class="h-9 px-3.5 rounded-full bg-amoled-accent text-black font-semibold text-[13px] flex items-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Nueva</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Barra Horizontal de Categorías con Íconos + Archivadas + "+ Categoría" -->
+    <nav id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" aria-label="Categorías">
+      <!-- Se renderiza dinámicamente -->
+    </nav>
+
+    <!-- Barra de Búsqueda en Tiempo Real (Input 16px) -->
+    <div id="search-bar-container" class="hidden">
+      <div class="relative flex items-center">
+        <svg class="w-4 h-4 text-amoled-muted absolute left-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="search-input" type="text" placeholder="Buscar por título, nota o subtarea..."
+          class="w-full bg-amoled-card border border-amoled-border rounded-[18px] pl-11 pr-11 py-3 text-[16px] text-amoled-text placeholder-amoled-muted focus:outline-none focus:border-amoled-accent" />
+        <button id="btn-clear-search" type="button" class="hidden absolute right-3.5 text-amoled-muted hover:text-amoled-text p-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Tarjeta Hero de Resumen (Estética ATMOS Clima) -->
+    <section id="hero-summary-card" class="amoled-surface p-4 relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-amoled-accent/10 blur-3xl"></div>
+
+      <div class="flex items-center justify-between gap-3 relative z-10">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-amoled-muted block">Espacio Activo</span>
+          <h1 id="hero-view-title" class="text-xl font-semibold tracking-tight text-amoled-text mt-0.5">Todo el ecosistema</h1>
+        </div>
+
+        <div class="flex items-baseline gap-1.5">
+          <span id="hero-progress-pct" class="text-4xl font-light tracking-tighter tabular-nums text-amoled-text">0%</span>
+          <span class="font-mono text-[11px] uppercase text-amoled-accent">hecho</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso global -->
+      <div class="mt-3 relative z-10">
+        <div class="w-full h-1.5 rounded-full bg-amoled-elevated overflow-hidden">
+          <div id="hero-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between mt-2 text-[12px] text-amoled-muted tabular-nums">
+          <span id="hero-stats-text">0 pendientes · 0 en curso</span>
+          <span id="hero-completed-text" class="text-emerald-400 font-medium">0 completadas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Zonas de Estado Kanban / Destinos Drag & Drop -->
+    <section id="kanban-status-header" aria-label="Estados Kanban" class="sticky top-0 z-20 bg-amoled-bg py-1">
+      <div id="status-drop-zones" class="grid grid-cols-3 gap-2">
+        <!-- PENDIENTE -->
+        <button type="button" data-status-zone="pendiente"
+          class="drop-zone-pill p-3 border text-left flex flex-col justify-between bg-amoled-card border-amoled-border">
+          <div class="flex items-center justify-between w-full gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-3.5 h-3.5 text-amoled-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+              </svg>
+              <span class="font-mono text-[11px] font-semibold tracking-wider uppercase text-amoled-muted zone-label truncate">PENDIENTE</span>
+            </div>
+            <span id="count-pendiente" class="font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full bg-amoled-elevated text-amoled-text">0</span>
+          </div>
+          <div class="w-full h-0.5 rounded-full bg-amoled-border mt-2 overflow-hidden">
+            <div class="zone-indicator h-full bg-amoled-muted w-0 transition-all duration-200"></div>
+          </div>
+        </button>
+
+        <!-- EN CURSO -->
+        <button type="button" data-status-zone="en_curso"
+          class="drop-zone-pill p-3 border text-left flex flex-col justify-between bg-amoled-card border-amoled-border">
+          <div class="flex items-center justify-between w-full gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-3.5 h-3.5 text-amoled-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span class="font-mono text-[11px] font-semibold tracking-wider uppercase text-amoled-muted zone-label truncate">EN CURSO</span>
+            </div>
+            <span id="count-en_curso" class="font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full bg-amoled-elevated text-amoled-accent">0</span>
+          </div>
+          <div class="w-full h-0.5 rounded-full bg-amoled-border mt-2 overflow-hidden">
+            <div class="zone-indicator h-full bg-amoled-accent w-0 transition-all duration-200"></div>
+          </div>
+        </button>
+
+        <!-- TERMINADO -->
+        <button type="button" data-status-zone="terminado"
+          class="drop-zone-pill p-3 border text-left flex flex-col justify-between bg-amoled-card border-amoled-border">
+          <div class="flex items-center justify-between w-full gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span class="font-mono text-[11px] font-semibold tracking-wider uppercase text-amoled-muted zone-label truncate">TERMINADO</span>
+            </div>
+            <span id="count-terminado" class="font-mono text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full bg-amoled-elevated text-emerald-400">0</span>
+          </div>
+          <div class="w-full h-0.5 rounded-full bg-amoled-border mt-2 overflow-hidden">
+            <div class="zone-indicator h-full bg-emerald-400 w-0 transition-all duration-200"></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Ayuda contextual visible solo durante el arrastre -->
+      <div id="drag-hint" class="hidden mt-2 py-2 px-3 rounded-2xl bg-amoled-elevated border border-amoled-accent/40 text-center">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-amoled-accent">
+          Suelta sobre Pendiente · En curso · Terminado
+        </span>
+      </div>
+    </section>
+
+    <!-- 5. Tablero Kanban Activo (3 Columnas) -->
+    <section id="kanban-board" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+      <!-- Columna Pendiente -->
+      <div id="col-pendiente" data-col-status="pendiente" class="flex flex-col gap-3 min-h-[200px]">
+        <div class="hidden md:flex items-center justify-between px-1 pb-1.5 border-b border-amoled-border">
+          <span class="font-mono text-xs font-semibold tracking-wider text-amoled-muted">PENDIENTE</span>
+          <span id="desk-count-pendiente" class="font-mono text-xs text-amoled-muted tabular-nums">0</span>
+        </div>
+        <div id="list-pendiente" class="flex flex-col gap-3"></div>
+      </div>
+
+      <!-- Columna En Curso -->
+      <div id="col-en_curso" data-col-status="en_curso" class="flex flex-col gap-3 min-h-[200px]">
+        <div class="hidden md:flex items-center justify-between px-1 pb-1.5 border-b border-amoled-border">
+          <span class="font-mono text-xs font-semibold tracking-wider text-amoled-accent">EN CURSO</span>
+          <span id="desk-count-en_curso" class="font-mono text-xs text-amoled-accent tabular-nums">0</span>
+        </div>
+        <div id="list-en_curso" class="flex flex-col gap-3"></div>
+      </div>
+
+      <!-- Columna Terminado -->
+      <div id="col-terminado" data-col-status="terminado" class="flex flex-col gap-3 min-h-[200px]">
+        <div class="hidden md:flex items-center justify-between px-1 pb-1.5 border-b border-amoled-border">
+          <span class="font-mono text-xs font-semibold tracking-wider text-emerald-400">TERMINADO</span>
+          <span id="desk-count-terminado" class="font-mono text-xs text-emerald-400 tabular-nums">0</span>
+        </div>
+        <div id="list-terminado" class="flex flex-col gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 6. Vista Dedicada de Tarjetas Archivadas -->
+    <section id="archived-board" class="hidden flex-col gap-3">
+      <div class="amoled-surface p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amoled-elevated border border-amoled-border flex items-center justify-center text-amoled-warnText shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="21 8 21 21 3 21 3 8"></polyline>
+              <rect x="1" y="3" width="22" height="5"></rect>
+              <line x1="10" y1="12" x2="14" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-semibold text-amoled-text">Tarjetas Archivadas</h2>
+            <p class="text-[13px] text-amoled-muted">Ocultas del tablero activo</p>
+          </div>
+        </div>
+        <button id="btn-back-to-board" type="button"
+          class="px-3.5 py-2 rounded-full bg-amoled-elevated border border-amoled-border text-[13px] font-medium text-amoled-accent active:scale-95">
+          Volver
+        </button>
+      </div>
+      <div id="list-archived" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- 7. Pie de Página -->
+    <footer class="mt-2 flex items-center justify-between px-1.5 text-xs text-amoled-muted">
+      <span class="font-mono text-[11px] tracking-wider uppercase">NEXO // ECOSISTEMA V1.2</span>
+      <button id="btn-tokens" type="button" class="text-amoled-muted hover:text-amoled-accent underline underline-offset-4 decoration-amoled-border">
+        Tokens de Diseño
+      </button>
+    </footer>
+  </main>
+
+  <!-- MODAL: Crear / Editar Tarjeta (Sin blur, sin autofocus, inputs 16px) -->
+  <div id="modal-task" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-amoled-card border border-amoled-border p-5 flex flex-col gap-4 overflow-y-auto no-scrollbar pb-9">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-amoled-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <line x1="8" y1="9" x2="16" y2="9"></line>
+            <line x1="8" y1="14" x2="13" y2="14"></line>
+          </svg>
+          <h3 id="modal-task-title" class="text-lg font-semibold text-amoled-text">Nueva Tarjeta</h3>
+        </div>
+        <button id="close-task-modal" type="button" class="p-2 rounded-xl bg-amoled-elevated text-amoled-muted hover:text-amoled-text">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="task-form" class="flex flex-col gap-3.5">
+        <input type="hidden" id="field-id" />
+
+        <!-- Título (16px para evitar auto-zoom) -->
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Título *</label>
+          <input id="field-title" type="text" required placeholder="Ej. Preparar unidades 1 a 4..."
+            class="w-full bg-amoled-bg border border-amoled-border rounded-[16px] px-4 py-3 text-[16px] text-amoled-text placeholder-amoled-muted focus:outline-none focus:border-amoled-accent" />
+        </div>
+
+        <!-- Categoría y Estado (16px) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Categoría</label>
+            <select id="field-category"
+              class="w-full bg-amoled-bg border border-amoled-border rounded-[16px] px-3.5 py-3 text-[16px] text-amoled-text focus:outline-none focus:border-amoled-accent">
+              <!-- Dinámico -->
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Estado</label>
+            <select id="field-status"
+              class="w-full bg-amoled-bg border border-amoled-border rounded-[16px] px-3.5 py-3 text-[16px] text-amoled-text focus:outline-none focus:border-amoled-accent">
+              <option value="pendiente">Pendiente</option>
+              <option value="en_curso">En curso</option>
+              <option value="terminado">Terminado</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fecha Límite y Fijar Arriba -->
+        <div class="grid grid-cols-2 gap-2.5 items-end">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="font-mono text-[11px] uppercase tracking-wider text-amoled-muted">Fecha límite</label>
+              <button type="button" id="btn-clear-date" class="text-[11px] text-amoled-accent">Quitar</button>
+            </div>
+            <input id="field-due" type="date"
+              class="w-full bg-amoled-bg border border-amoled-border rounded-[16px] px-3.5 py-2.5 text-[16px] text-amoled-text tabular-nums focus:outline-none focus:border-amoled-accent [color-scheme:dark]" />
+          </div>
+
+          <label class="flex items-center justify-between gap-2 px-4 py-3 rounded-[16px] bg-amoled-bg border border-amoled-border cursor-pointer select-none">
+            <span class="text-[14px] text-amoled-text flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Fijar</span>
+            </span>
+            <input id="field-pinned" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+          </label>
+        </div>
+
+        <!-- Nota / Descripción (16px) -->
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Nota / Detalle</label>
+          <textarea id="field-note" rows="3" placeholder="Anotaciones, medidas, referencias..."
+            class="w-full bg-amoled-bg border border-amoled-border rounded-[16px] px-4 py-3 text-[16px] text-amoled-text placeholder-amoled-muted focus:outline-none focus:border-amoled-accent resize-none"></textarea>
+        </div>
+
+        <!-- Checklist Interna -->
+        <div class="border-t border-amoled-border pt-3">
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-2">Checklist de subtareas</label>
+          <div class="flex items-center gap-2 mb-2.5">
+            <input id="new-subtask-input" type="text" placeholder="Nuevo paso..."
+              class="flex-1 bg-amoled-bg border border-amoled-border rounded-2xl px-3.5 py-2.5 text-[16px] text-amoled-text placeholder-amoled-muted focus:outline-none focus:border-amoled-accent" />
+            <button type="button" id="btn-add-subtask"
+              class="px-3.5 py-2.5 rounded-2xl bg-amoled-elevated border border-amoled-border text-[14px] font-medium text-amoled-accent active:scale-95">
+              + Añadir
+            </button>
+          </div>
+          <div id="modal-subtasks-list" class="flex flex-col gap-2 max-h-40 overflow-y-auto no-scrollbar">
+            <!-- Subtareas -->
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="flex items-center gap-2.5 pt-2 border-t border-amoled-border">
+          <button type="button" id="btn-delete-task"
+            class="hidden px-4 py-3 rounded-[16px] bg-red-500/10 border border-red-500/30 text-red-400 text-[14px] font-medium flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Eliminar</span>
+          </button>
+          <button type="submit"
+            class="flex-1 py-3 rounded-[16px] bg-amoled-accent text-black font-semibold text-[15px] tracking-wide active:scale-[0.99]">
+            Guardar Tarjeta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Crear y Gestionar Categorías con Ícono y Color -->
+  <div id="modal-categories" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-amoled-card border border-amoled-border p-5 flex flex-col gap-4 overflow-y-auto no-scrollbar pb-9">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-amoled-text">Categorías</h3>
+          <p class="text-[13px] text-amoled-muted">Personaliza espacios con ícono y color</p>
+        </div>
+        <button id="close-categories-modal" type="button" class="p-2 rounded-xl bg-amoled-elevated text-amoled-muted hover:text-amoled-text">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Formulario Nueva Categoría -->
+      <form id="category-form" class="flex flex-col gap-3.5 p-4 rounded-[18px] bg-amoled-bg border border-amoled-border">
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Nombre</label>
+          <input id="cat-name-input" type="text" required maxlength="24" placeholder="Ej. Torneos FIFA, Gimnasio..."
+            class="w-full bg-amoled-card border border-amoled-border rounded-2xl px-3.5 py-2.5 text-[16px] text-amoled-text placeholder-amoled-muted focus:outline-none focus:border-amoled-accent" />
+        </div>
+
+        <!-- Selector de Ícono SVG -->
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Ícono</label>
+          <div id="icon-palette-picker" class="grid grid-cols-6 gap-2">
+            <!-- Íconos dinámicos -->
+          </div>
+        </div>
+
+        <!-- Selector de Color -->
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-1.5">Color de acento</label>
+          <div id="color-palette-picker" class="flex items-center gap-3">
+            <!-- Swatches dinámicos -->
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-2xl bg-amoled-accent text-black font-semibold text-[15px] active:scale-[0.99]">
+          Crear Categoría
+        </button>
+      </form>
+
+      <!-- Lista de Categorías -->
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-amoled-muted mb-2">Categorías Guardadas</p>
+        <div id="categories-manage-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto no-scrollbar">
+          <!-- Lista -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Respaldo JSON -->
+  <div id="modal-backup" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-amoled-card border border-amoled-border p-5 flex flex-col gap-4 pb-9">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-amoled-text">Respaldo Portátil</h3>
+          <p class="text-[13px] text-amoled-muted">Sincroniza con Firefox en tu notebook</p>
+        </div>
+        <button id="close-backup" type="button" class="p-2 rounded-xl bg-amoled-elevated text-amoled-muted hover:text-amoled-text">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-[18px] bg-amoled-bg border border-amoled-border text-[14px] text-amoled-muted space-y-1.5 leading-relaxed">
+        <p class="text-amoled-text font-medium">Almacenamiento 100% Local</p>
+        <p>Descarga todas tus tarjetas, categorías y archivo en un único archivo <code class="text-amoled-accent">.json</code> para guardarlo en Drive o restaurarlo en cualquier navegador.</p>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-export-json" type="button"
+          class="w-full py-3.5 rounded-[16px] bg-amoled-accent text-black font-semibold text-[15px] flex items-center justify-center gap-2 active:scale-[0.99]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Exportar Respaldo (.json)</span>
+        </button>
+
+        <label class="w-full py-3.5 rounded-[16px] bg-amoled-elevated border border-amoled-border text-amoled-text font-medium text-[15px] flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+          <svg class="w-4 h-4 text-amoled-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Importar Respaldo (.json)</span>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Tokens de Diseño -->
+  <div id="modal-tokens" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-amoled-card border border-amoled-border p-5 flex flex-col gap-4 pb-9">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-amoled-text">Sistema de Diseño V1.2</h3>
+          <p class="text-[13px] text-amoled-muted">Estética AMOLED unificada con ATMOS Clima</p>
+        </div>
+        <button id="close-tokens" type="button" class="p-2 rounded-xl bg-amoled-elevated text-amoled-muted hover:text-amoled-text">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-[13px]">
+        <div class="p-3 rounded-[16px] bg-black border border-amoled-border flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-lg bg-black border border-amoled-border shrink-0"></span>
+          <div>
+            <p class="font-medium">Fondo AMOLED</p>
+            <p class="text-amoled-muted font-mono text-xs">#000000</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-[16px] bg-amoled-elevated border border-amoled-border flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-lg bg-[#0a0a0c] border border-amoled-border shrink-0"></span>
+          <div>
+            <p class="font-medium">Tarjeta Surface</p>
+            <p class="text-amoled-muted font-mono text-xs">#0a0a0c</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-[16px] bg-amoled-elevated border border-amoled-border flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-lg bg-[#1c1c21] shrink-0"></span>
+          <div>
+            <p class="font-medium">Borde Sutil</p>
+            <p class="text-amoled-muted font-mono text-xs">#1c1c21</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-[16px] bg-amoled-elevated border border-amoled-border flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-lg bg-[#38bdf8] shrink-0"></span>
+          <div>
+            <p class="font-medium">Acento Hielo</p>
+            <p class="text-amoled-muted font-mono text-xs">#38bdf8</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-copy-tokens" type="button"
+        class="w-full py-3.5 rounded-[16px] bg-amoled-accent text-black font-semibold text-[15px] active:scale-[0.99]">
+        Copiar Variables CSS al Portapapeles
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 px-4 py-2.5 rounded-full bg-amoled-elevated border border-amoled-border text-[13px] font-medium text-amoled-text shadow-2xl">
+    Mensaje
+  </div>
+
+  <script>
+    /**
+     * NEXO // ECOSISTEMA V1.2
+     * Tablero Kanban y Notas minimalista AMOLED con tipografía ampliada, iconografía SVG completa
+     * y rendimiento táctil sin bloqueos de teclado en Android / HyperOS.
+     */
+
+    const STORAGE_KEY = 'nexo_ecosistema_v12';
+
+    // Librería de íconos SVG minimalistas para categorías
+    const CATEGORY_ICONS = {
+      book: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
+      briefcase: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+      hammer: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>`,
+      user: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      trophy: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+      tag: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>`
+    };
+
+    const COLOR_PALETTE = [
+      { id: 'cyan', name: 'Cian', hex: '#38bdf8' },
+      { id: 'emerald', name: 'Esmeralda', hex: '#34d399' },
+      { id: 'amber', name: 'Ámbar', hex: '#fbbf24' },
+      { id: 'violet', name: 'Violeta', hex: '#c084fc' },
+      { id: 'rose', name: 'Rosa', hex: '#fb7185' },
+      { id: 'white', name: 'Blanco', hex: '#f4f4f6' }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { name: 'Facultad', color: '#38bdf8', icon: 'book', system: true },
+      { name: 'AG Desarrollos', color: '#34d399', icon: 'briefcase', system: true },
+      { name: 'Obras', color: '#fbbf24', icon: 'hammer', system: true },
+      { name: 'Personal', color: '#c084fc', icon: 'user', system: true }
+    ];
+
+    const STATUS_ORDER = ['pendiente', 'en_curso', 'terminado'];
+    const STATUS_LABELS = {
+      pendiente: 'Pendiente',
+      en_curso: 'En curso',
+      terminado: 'Terminado'
+    };
+
+    // Datos iniciales de ejemplo (solo si localStorage está vacío)
+    const DEFAULT_TASKS = [
+      {
+        id: 'task-unrc-1',
+        title: 'Metodología de las Ciencias (UNRC)',
+        note: 'Repasar estructura de proyectos de investigación, planteamiento de hipótesis y diseños metodológicos para mesa libre.',
+        category: 'Facultad',
+        status: 'en_curso',
+        dueDate: '2026-12-17',
+        pinned: true,
+        archived: false,
+        subtasks: [
+          { id: 'st-1', text: 'Unidad 1: Conocimiento científico y epistemología', done: true },
+          { id: 'st-2', text: 'Unidad 2: Planteamiento del problema e hipótesis', done: true },
+          { id: 'st-3', text: 'Unidad 3: Diseños de investigación y muestreo', done: false },
+          { id: 'st-4', text: 'Unidad 4: Técnicas de recolección y análisis', done: false }
+        ],
+        createdAt: Date.now() - 40000
+      },
+      {
+        id: 'task-ag-1',
+        title: 'Piezas en Canva — Terranova y Las Margaritas',
+        note: 'Aplicar paleta y tipografía oficial en las placas de financiación, medidas de lotes y ubicación.',
+        category: 'AG Desarrollos',
+        status: 'pendiente',
+        dueDate: '',
+        pinned: false,
+        archived: false,
+        subtasks: [
+          { id: 'st-5', text: 'Placa medidas y ubicación Terranova', done: true },
+          { id: 'st-6', text: 'Placa anticipo + cuotas Las Margaritas', done: false }
+        ],
+        createdAt: Date.now() - 30000
+      },
+      {
+        id: 'task-obras-1',
+        title: 'Presupuesto pintura y enduido living 45m²',
+        note: 'Calcular mano de obra, lijado al agua y litros necesarios de enduido interior y látex mate.',
+        category: 'Obras',
+        status: 'pendiente',
+        dueDate: '',
+        pinned: false,
+        archived: false,
+        subtasks: [
+          { id: 'st-7', text: 'Enduido plástico interior x 10L', done: false },
+          { id: 'st-8', text: 'Lija al agua grano 150 y 220', done: false },
+          { id: 'st-9', text: 'Cinta de enmascarar 36mm y nylon protector', done: true }
+        ],
+        createdAt: Date.now() - 20000
+      }
+    ];
+
+    let state = {
+      tasks: [],
+      categories: [],
+      viewFilter: 'Todo',
+      activeMobileStatus: 'pendiente',
+      searchQuery: '',
+      modalSubtasks: [],
+      selectedNewCatColor: '#38bdf8',
+      selectedNewCatIcon: 'tag'
+    };
+
+    // Referencias DOM
+    const el = {
+      categoryBar: document.getElementById('category-bar'),
+      searchBarContainer: document.getElementById('search-bar-container'),
+      searchInput: document.getElementById('search-input'),
+      btnClearSearch: document.getElementById('btn-clear-search'),
+      heroSummaryCard: document.getElementById('hero-summary-card'),
+      heroViewTitle: document.getElementById('hero-view-title'),
+      heroProgressPct: document.getElementById('hero-progress-pct'),
+      heroProgressBar: document.getElementById('hero-progress-bar'),
+      heroStatsText: document.getElementById('hero-stats-text'),
+      heroCompletedText: document.getElementById('hero-completed-text'),
+      kanbanStatusHeader: document.getElementById('kanban-status-header'),
+      statusDropZones: document.getElementById('status-drop-zones'),
+      dragHint: document.getElementById('drag-hint'),
+      kanbanBoard: document.getElementById('kanban-board'),
+      archivedBoard: document.getElementById('archived-board'),
+      listArchived: document.getElementById('list-archived'),
+      cols: {
+        pendiente: document.getElementById('col-pendiente'),
+        en_curso: document.getElementById('col-en_curso'),
+        terminado: document.getElementById('col-terminado')
+      },
+      lists: {
+        pendiente: document.getElementById('list-pendiente'),
+        en_curso: document.getElementById('list-en_curso'),
+        terminado: document.getElementById('list-terminado')
+      },
+      counts: {
+        pendiente: document.getElementById('count-pendiente'),
+        en_curso: document.getElementById('count-en_curso'),
+        terminado: document.getElementById('count-terminado')
+      },
+      deskCounts: {
+        pendiente: document.getElementById('desk-count-pendiente'),
+        en_curso: document.getElementById('desk-count-en_curso'),
+        terminado: document.getElementById('desk-count-terminado')
+      },
+      modalTask: document.getElementById('modal-task'),
+      modalTaskTitle: document.getElementById('modal-task-title'),
+      taskForm: document.getElementById('task-form'),
+      fieldId: document.getElementById('field-id'),
+      fieldTitle: document.getElementById('field-title'),
+      fieldCategory: document.getElementById('field-category'),
+      fieldStatus: document.getElementById('field-status'),
+      fieldDue: document.getElementById('field-due'),
+      fieldPinned: document.getElementById('field-pinned'),
+      fieldNote: document.getElementById('field-note'),
+      newSubtaskInput: document.getElementById('new-subtask-input'),
+      modalSubtasksList: document.getElementById('modal-subtasks-list'),
+      btnDeleteTask: document.getElementById('btn-delete-task'),
+      modalCategories: document.getElementById('modal-categories'),
+      categoryForm: document.getElementById('category-form'),
+      catNameInput: document.getElementById('cat-name-input'),
+      iconPalettePicker: document.getElementById('icon-palette-picker'),
+      colorPalettePicker: document.getElementById('color-palette-picker'),
+      categoriesManageList: document.getElementById('categories-manage-list'),
+      modalBackup: document.getElementById('modal-backup'),
+      modalTokens: document.getElementById('modal-tokens'),
+      toast: document.getElementById('toast')
+    };
+
+    /**
+     * Utilidades de almacenamiento y estilo
+     */
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getCategoryMeta(catName) {
+      const found = state.categories.find(c => c.name === catName);
+      if (found) {
+        return {
+          color: found.color || '#38bdf8',
+          iconSvg: CATEGORY_ICONS[found.icon] || CATEGORY_ICONS.tag
+        };
+      }
+      return { color: '#38bdf8', iconSvg: CATEGORY_ICONS.tag };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nexo_ecosistema_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks)) {
+            state.tasks = parsed.tasks.map(t => ({
+              pinned: false,
+              archived: false,
+              ...t
+            }));
+            state.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
+              ? parsed.categories.map(c => ({ icon: 'tag', ...c }))
+              : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            saveState();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
+      }
+      state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tasks: state.tasks,
+          categories: state.categories
+        }));
+      } catch (e) {
+        console.warn('Error guardando localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    /**
+     * Etiqueta de fecha límite
+     */
+    function getDueBadge(dueDateStr, isCompleted) {
+      if (!dueDateStr) return null;
+      const [y, m, d] = dueDateStr.split('-').map(Number);
+      const due = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+      const formatted = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+
+      if (isCompleted) {
+        return { text: formatted, cls: 'text-amoled-muted border-amoled-border bg-amoled-elevated/50' };
+      }
+      if (diffDays < 0) {
+        return { text: `Vencida (${formatted})`, cls: 'text-red-400 border-red-500/35 bg-red-500/10' };
+      }
+      if (diffDays === 0) {
+        return { text: 'Vence hoy', cls: 'text-amoled-warnText border-amber-500/40 bg-amber-500/15' };
+      }
+      if (diffDays <= 5) {
+        return { text: `En ${diffDays}d · ${formatted}`, cls: 'text-amoled-warnText border-amber-500/35 bg-amber-500/10' };
+      }
+      return { text: `${formatted} (${diffDays}d)`, cls: 'text-amoled-muted border-amoled-border bg-amoled-elevated/60' };
+    }
+
+    /**
+     * Renderizado de Barra Horizontal de Categorías (13.5px con íconos SVG)
+     */
+    function renderCategoryBar() {
+      el.categoryBar.innerHTML = '';
+      const archivedCount = state.tasks.filter(t => t.archived).length;
+
+      // 1. Píldora "Todo"
+      const allIcon = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`;
+      const btnAll = createFilterPill('Todo', allIcon, state.viewFilter === 'Todo');
+      btnAll.onclick = () => setViewFilter('Todo');
+      el.categoryBar.appendChild(btnAll);
+
+      // 2. Categorías activas con ícono y color
+      state.categories.forEach(cat => {
+        const isActive = state.viewFilter === cat.name;
+        const iconSvg = CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.tag;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-3.5 py-2 rounded-full text-[13.5px] font-medium whitespace-nowrap transition border flex items-center gap-1.5 ${
+          isActive
+            ? 'bg-amoled-text text-black border-amoled-text'
+            : 'bg-amoled-card text-amoled-muted border-amoled-border hover:text-amoled-text'
+        }`;
+        btn.innerHTML = `
+          <span style="color: ${isActive ? '#000000' : cat.color};">${iconSvg}</span>
+          <span>${cat.name}</span>
+        `;
+        btn.onclick = () => setViewFilter(cat.name);
+        el.categoryBar.appendChild(btn);
+      });
+
+      // 3. Píldora "Archivadas (N)"
+      const archIcon = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`;
+      const btnArch = createFilterPill(`Archivadas (${archivedCount})`, archIcon, state.viewFilter === 'Archivadas');
+      btnArch.onclick = () => setViewFilter('Archivadas');
+      el.categoryBar.appendChild(btnArch);
+
+      // 4. Botón "+ Categoría"
+      const btnAddCat = document.createElement('button');
+      btnAddCat.type = 'button';
+      btnAddCat.className = 'px-3.5 py-2 rounded-full text-[13.5px] font-medium whitespace-nowrap border border-dashed border-amoled-border text-amoled-accent hover:border-amoled-accent/60 active:scale-95 transition flex items-center gap-1';
+      btnAddCat.innerHTML = `<span>+ Categoría</span>`;
+      btnAddCat.onclick = openCategoriesModal;
+      el.categoryBar.appendChild(btnAddCat);
+    }
+
+    function createFilterPill(label, iconSvg, isActive) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `px-3.5 py-2 rounded-full text-[13.5px] font-medium whitespace-nowrap transition border flex items-center gap-1.5 ${
+        isActive
+          ? 'bg-amoled-text text-black border-amoled-text'
+          : 'bg-amoled-card text-amoled-muted border-amoled-border hover:text-amoled-text'
+      }`;
+      btn.innerHTML = `${iconSvg}<span>${label}</span>`;
+      return btn;
+    }
+
+    function setViewFilter(filterName) {
+      state.viewFilter = filterName;
+      renderCategoryBar();
+      renderBoard();
+    }
+
+    /**
+     * Actualización de Tarjeta Hero de Resumen
+     */
+    function updateHeroSummary(activeTasks) {
+      const total = activeTasks.length;
+      const done = activeTasks.filter(t => t.status === 'terminado').length;
+      const inProgress = activeTasks.filter(t => t.status === 'en_curso').length;
+      const pending = activeTasks.filter(t => t.status === 'pendiente').length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      el.heroViewTitle.textContent = state.viewFilter === 'Todo' ? 'Todo el ecosistema' : state.viewFilter;
+      el.heroProgressPct.textContent = `${pct}%`;
+      el.heroProgressBar.style.width = `${pct}%`;
+      el.heroStatsText.textContent = `${pending} pendientes · ${inProgress} en curso`;
+      el.heroCompletedText.textContent = `${done} de ${total} completadas`;
+    }
+
+    /**
+     * Actualización visual de pestañas de estado y columnas en móvil
+     */
+    function updateStatusTabsUI() {
+      const isDesktop = window.innerWidth >= 768;
+
+      STATUS_ORDER.forEach(status => {
+        const zoneBtn = el.statusDropZones.querySelector(`[data-status-zone="${status}"]`);
+        const isSelected = state.activeMobileStatus === status;
+        const label = zoneBtn.querySelector('.zone-label');
+        const indicator = zoneBtn.querySelector('.zone-indicator');
+
+        if (!isDesktop && isSelected) {
+          zoneBtn.classList.add('border-amoled-accent/60', 'bg-amoled-elevated');
+          zoneBtn.classList.remove('border-amoled-border', 'bg-amoled-card');
+          label.classList.remove('text-amoled-muted');
+          label.classList.add('text-amoled-text');
+          indicator.style.width = '100%';
+        } else {
+          zoneBtn.classList.remove('border-amoled-accent/60', 'bg-amoled-elevated');
+          zoneBtn.classList.add('border-amoled-border', 'bg-amoled-card');
+          label.classList.add('text-amoled-muted');
+          label.classList.remove('text-amoled-text');
+          indicator.style.width = isDesktop ? '100%' : '0%';
+        }
+
+        if (isDesktop) {
+          el.cols[status].classList.remove('hidden');
+        } else {
+          el.cols[status].classList.toggle('hidden', !isSelected);
+        }
+      });
+    }
+
+    /**
+     * Renderizado principal (Tablero Kanban o Vista Archivadas)
+     */
+    function renderBoard() {
+      const query = state.searchQuery.toLowerCase().trim();
+      const isArchivedView = state.viewFilter === 'Archivadas';
+
+      el.heroSummaryCard.classList.toggle('hidden', isArchivedView);
+      el.kanbanStatusHeader.classList.toggle('hidden', isArchivedView);
+      el.kanbanBoard.classList.toggle('hidden', isArchivedView);
+      el.archivedBoard.classList.toggle('hidden', !isArchivedView);
+
+      if (isArchivedView) {
+        el.archivedBoard.classList.add('flex');
+      } else {
+        el.archivedBoard.classList.remove('flex');
+      }
+
+      const matchesSearch = (task) => {
+        if (!query) return true;
+        const inTitle = task.title.toLowerCase().includes(query);
+        const inNote = (task.note || '').toLowerCase().includes(query);
+        const inSub = (task.subtasks || []).some(st => st.text.toLowerCase().includes(query));
+        return inTitle || inNote || inSub;
+      };
+
+      if (isArchivedView) {
+        renderArchivedList(matchesSearch);
+        return;
+      }
+
+      const activeFiltered = state.tasks.filter(task => {
+        if (task.archived) return false;
+        const matchCat = state.viewFilter === 'Todo' || task.category === state.viewFilter;
+        return matchCat && matchesSearch(task);
+      });
+
+      updateHeroSummary(activeFiltered);
+
+      STATUS_ORDER.forEach(status => {
+        const colTasks = activeFiltered
+          .filter(t => t.status === status)
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+        el.counts[status].textContent = colTasks.length;
+        el.deskCounts[status].textContent = colTasks.length;
+
+        const listEl = el.lists[status];
+        listEl.innerHTML = '';
+
+        if (colTasks.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-[18px] border border-dashed border-amoled-border p-7 text-center flex flex-col items-center justify-center gap-1.5';
+          empty.innerHTML = `
+            <p class="text-[14px] text-amoled-muted">Sin tarjetas en ${STATUS_LABELS[status]}</p>
+            <p class="font-mono text-[11px] text-amoled-muted/65">Arrastra desde los 6 puntos o toca "+ Nueva"</p>
+          `;
+          listEl.appendChild(empty);
+          return;
+        }
+
+        colTasks.forEach(task => {
+          listEl.appendChild(createTaskCardElement(task));
+        });
+      });
+
+      updateStatusTabsUI();
+    }
+
+    /**
+     * Renderizado de la Vista de Archivadas
+     */
+    function renderArchivedList(matchesSearch) {
+      const archivedTasks = state.tasks.filter(t => t.archived && matchesSearch(t));
+      el.listArchived.innerHTML = '';
+
+      if (archivedTasks.length === 0) {
+        el.listArchived.innerHTML = `
+          <div class="col-span-full rounded-[18px] border border-dashed border-amoled-border p-8 text-center">
+            <p class="text-[14px] text-amoled-muted">No hay tarjetas archivadas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      archivedTasks.forEach(task => {
+        const catMeta = getCategoryMeta(task.category);
+        const card = document.createElement('article');
+        card.className = 'amoled-surface p-4 flex flex-col gap-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[13px] font-medium px-2.5 py-1 rounded-full border inline-flex items-center gap-1.5"
+              style="background-color: ${hexToRgba(catMeta.color, 0.12)}; color: ${catMeta.color}; border-color: ${hexToRgba(catMeta.color, 0.3)};">
+              ${catMeta.iconSvg}
+              <span>${task.category}</span>
+            </span>
+            <span class="font-mono text-[11px] uppercase text-amoled-muted">${STATUS_LABELS[task.status] || 'Pendiente'}</span>
+          </div>
+          <div>
+            <h4 class="text-[17px] font-semibold text-amoled-text leading-snug">${task.title}</h4>
+            ${task.note ? `<p class="text-[15px] text-amoled-muted mt-1 line-clamp-2">${task.note}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2 pt-2.5 border-t border-amoled-border">
+            <button type="button" data-restore="${task.id}"
+              class="flex-1 py-2.5 rounded-2xl bg-amoled-elevated border border-amoled-border text-[13.5px] font-medium text-amoled-accent active:scale-95">
+              Restaurar al tablero
+            </button>
+            <button type="button" data-hard-delete="${task.id}"
+              class="px-3.5 py-2.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-[13.5px] font-medium text-red-400 active:scale-95">
+              Eliminar
+            </button>
+          </div>
+        `;
+
+        card.querySelector('[data-restore]').onclick = () => {
+          task.archived = false;
+          saveState();
+          renderCategoryBar();
+          renderBoard();
+          showToast('Tarjeta restaurada');
+        };
+
+        card.querySelector('[data-hard-delete]').onclick = () => {
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          saveState();
+          renderCategoryBar();
+          renderBoard();
+          showToast('Eliminada definitivamente');
+        };
+
+        el.listArchived.appendChild(card);
+      });
+    }
+
+    /**
+     * Construcción de cada Tarjeta Kanban (Tipografía ampliada + Iconografía completa)
+     */
+    function createTaskCardElement(task) {
+      const card = document.createElement('article');
+      card.className = `task-card p-4 flex flex-col gap-3 relative select-none ${
+        task.pinned ? 'border-amber-500/45' : 'border-amoled-border'
+      }`;
+      card.dataset.taskId = task.id;
+
+      const catMeta = getCategoryMeta(task.category);
+      const isDone = task.status === 'terminado';
+      const dueBadge = getDueBadge(task.dueDate, isDone);
+
+      // Fila superior: Categoría con ícono + Fecha + Controles rápidos + Asa 6 puntos
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-center justify-between gap-1.5';
+
+      const badgesWrap = document.createElement('div');
+      badgesWrap.className = 'flex items-center gap-1.5 flex-wrap min-w-0';
+
+      const catPill = document.createElement('span');
+      catPill.className = 'text-[13.5px] font-medium px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 truncate max-w-[160px]';
+      catPill.style.backgroundColor = hexToRgba(catMeta.color, 0.12);
+      catPill.style.color = catMeta.color;
+      catPill.style.borderColor = hexToRgba(catMeta.color, 0.30);
+      catPill.innerHTML = `${catMeta.iconSvg}<span class="truncate">${task.category}</span>`;
+      badgesWrap.appendChild(catPill);
+
+      if (dueBadge) {
+        const dueEl = document.createElement('span');
+        dueEl.className = `font-mono text-[11px] tabular-nums px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${dueBadge.cls}`;
+        dueEl.innerHTML = `
+          <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>${dueBadge.text}</span>
+        `;
+        badgesWrap.appendChild(dueEl);
+      }
+
+      topRow.appendChild(badgesWrap);
+
+      // Controles derechos: Fijar, Duplicar, Archivar, Avance rápido (→) y Asa Drag (6 puntos)
+      const actionsWrap = document.createElement('div');
+      actionsWrap.className = 'flex items-center gap-0.5 shrink-0';
+
+      // Fijar (Estrella)
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.title = task.pinned ? 'Quitar prioridad' : 'Fijar arriba';
+      pinBtn.className = `w-8 h-8 rounded-xl flex items-center justify-center transition ${
+        task.pinned ? 'text-amber-400' : 'text-amoled-muted/70 hover:text-amoled-text'
+      }`;
+      pinBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="${task.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        task.pinned = !task.pinned;
+        saveState();
+        renderBoard();
+        showToast(task.pinned ? 'Tarjeta fijada arriba' : 'Prioridad quitada');
+      });
+
+      // Duplicar
+      const dupBtn = document.createElement('button');
+      dupBtn.type = 'button';
+      dupBtn.title = 'Duplicar tarjeta';
+      dupBtn.className = 'w-8 h-8 rounded-xl flex items-center justify-center text-amoled-muted/70 hover:text-amoled-text transition';
+      dupBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+      dupBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const copy = JSON.parse(JSON.stringify(task));
+        copy.id = `task-${Date.now()}`;
+        copy.title = `${task.title} (Copia)`;
+        copy.pinned = false;
+        copy.createdAt = Date.now();
+        state.tasks.unshift(copy);
+        saveState();
+        renderBoard();
+        showToast('Tarjeta duplicada');
+      });
+
+      // Archivar
+      const archBtn = document.createElement('button');
+      archBtn.type = 'button';
+      archBtn.title = 'Archivar tarjeta';
+      archBtn.className = 'w-8 h-8 rounded-xl flex items-center justify-center text-amoled-muted/70 hover:text-amoled-warnText transition';
+      archBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>`;
+      archBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        task.archived = true;
+        saveState();
+        renderCategoryBar();
+        renderBoard();
+        showToast('Tarjeta archivada');
+      });
+
+      // Botón rápido para avanzar de estado (→)
+      const nextStatusIdx = (STATUS_ORDER.indexOf(task.status) + 1) % STATUS_ORDER.length;
+      const nextStatus = STATUS_ORDER[nextStatusIdx];
+      const quickMoveBtn = document.createElement('button');
+      quickMoveBtn.type = 'button';
+      quickMoveBtn.title = `Mover a ${STATUS_LABELS[nextStatus]}`;
+      quickMoveBtn.className = 'w-8 h-8 rounded-xl bg-amoled-elevated border border-amoled-border flex items-center justify-center text-amoled-muted hover:text-amoled-accent active:scale-90 transition ml-0.5';
+      quickMoveBtn.innerHTML = task.status === 'terminado'
+        ? `<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>`
+        : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+      quickMoveBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moveTaskToStatus(task.id, nextStatus);
+      });
+
+      // Asa de arrastre exclusiva (6 puntos)
+      const dragHandle = document.createElement('div');
+      dragHandle.title = 'Arrastrar para cambiar estado';
+      dragHandle.className = 'drag-handle w-8 h-8 rounded-xl flex items-center justify-center text-amoled-muted hover:text-amoled-text cursor-grab active:cursor-grabbing';
+      dragHandle.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>`;
+
+      actionsWrap.appendChild(pinBtn);
+      actionsWrap.appendChild(dupBtn);
+      actionsWrap.appendChild(archBtn);
+      actionsWrap.appendChild(quickMoveBtn);
+      actionsWrap.appendChild(dragHandle);
+      topRow.appendChild(actionsWrap);
+      card.appendChild(topRow);
+
+      // Cuerpo de texto con tipografía ampliada (Título 17.5px semibold, Nota 15px)
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'cursor-pointer';
+
+      const titleEl = document.createElement('h4');
+      titleEl.className = `text-[17.5px] font-semibold leading-snug ${isDone ? 'line-through text-amoled-muted' : 'text-amoled-text'}`;
+      titleEl.textContent = task.title;
+      bodyWrap.appendChild(titleEl);
+
+      if (task.note) {
+        const noteEl = document.createElement('p');
+        noteEl.className = 'text-[15px] text-amoled-muted mt-1.5 leading-relaxed line-clamp-3';
+        noteEl.textContent = task.note;
+        bodyWrap.appendChild(noteEl);
+      }
+      card.appendChild(bodyWrap);
+
+      // Mini Checklist interactiva (Subtareas en 14.5px)
+      if (task.subtasks && task.subtasks.length > 0) {
+        const total = task.subtasks.length;
+        const completed = task.subtasks.filter(s => s.done).length;
+        const pct = Math.round((completed / total) * 100);
+
+        const checklistBox = document.createElement('div');
+        checklistBox.className = 'pt-2.5 border-t border-amoled-border flex flex-col gap-2.5';
+
+        const progHeader = document.createElement('div');
+        progHeader.className = 'flex items-center justify-between gap-2.5';
+        progHeader.innerHTML = `
+          <div class="flex-1 h-1.5 rounded-full bg-amoled-elevated overflow-hidden">
+            <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-400' : 'bg-amoled-accent'}" style="width: ${pct}%;"></div>
+          </div>
+          <span class="font-mono text-xs text-amoled-muted tabular-nums">${completed}/${total}</span>
+        `;
+        checklistBox.appendChild(progHeader);
+
+        const itemsList = document.createElement('div');
+        itemsList.className = 'flex flex-col gap-2';
+
+        task.subtasks.forEach(st => {
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.className = 'flex items-start gap-2.5 text-left py-0.5';
+          itemBtn.innerHTML = `
+            <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-1 ${
+              st.done
+                ? 'bg-amoled-accent border-amoled-accent text-black'
+                : 'bg-amoled-bg border-amoled-border'
+            }">
+              ${st.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </span>
+            <span class="text-[14.5px] leading-snug ${st.done ? 'line-through text-amoled-muted' : 'text-amoled-text/95'}">${st.text}</span>
+          `;
+          itemBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSubtaskDone(task.id, st.id);
+          });
+          itemsList.appendChild(itemBtn);
+        });
+
+        checklistBox.appendChild(itemsList);
+        card.appendChild(checklistBox);
+      }
+
+      // Abrir editor al tocar la tarjeta (sin .focus() forzado)
+      card.addEventListener('click', () => {
+        if (!dragState.justDragged) {
+          openTaskModal(task);
+        }
+      });
+
+      // Drag & Drop aislado exclusivamente al asa de 6 puntos
+      attachHandleDragListeners(dragHandle, card, task);
+
+      return card;
+    }
+
+    /**
+     * Cambio de estado y reordenamiento
+     */
+    function moveTaskToStatus(taskId, newStatus, targetTaskId = null) {
+      const idx = state.tasks.findIndex(t => t.id === taskId);
+      if (idx === -1) return;
+
+      const [task] = state.tasks.splice(idx, 1);
+      const changedStatus = task.status !== newStatus;
+      task.status = newStatus;
+
+      if (targetTaskId && targetTaskId !== taskId) {
+        const targetIdx = state.tasks.findIndex(t => t.id === targetTaskId);
+        if (targetIdx !== -1) {
+          state.tasks.splice(targetIdx, 0, task);
+        } else {
+          state.tasks.unshift(task);
+        }
+      } else {
+        state.tasks.unshift(task);
+      }
+
+      if (window.innerWidth < 768) {
+        state.activeMobileStatus = newStatus;
+      }
+
+      saveState();
+      renderBoard();
+
+      if (changedStatus) {
+        showToast(`Movida a ${STATUS_LABELS[newStatus]}`);
+      }
+    }
+
+    function toggleSubtaskDone(taskId, subtaskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !task.subtasks) return;
+      const st = task.subtasks.find(s => s.id === subtaskId);
+      if (st) {
+        st.done = !st.done;
+        saveState();
+        renderBoard();
+      }
+    }
+
+    /**
+     * Motor Drag & Drop táctil aislado al asa .drag-handle
+     */
+    const dragState = {
+      active: false,
+      justDragged: false,
+      taskId: null,
+      sourceEl: null,
+      ghostEl: null,
+      offsetX: 0,
+      offsetY: 0,
+      hoveredStatus: null,
+      hoveredTargetTaskId: null
+    };
+
+    function attachHandleDragListeners(handle, card, task) {
+      handle.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        const touch = e.touches[0];
+        startDragging(card, task, touch.clientX, touch.clientY);
+
+        const onTouchMove = (ev) => {
+          if (!dragState.active) return;
+          ev.preventDefault();
+          const t = ev.touches[0];
+          moveDragging(t.clientX, t.clientY);
+        };
+
+        const onTouchEnd = () => {
+          document.removeEventListener('touchmove', onTouchMove);
+          document.removeEventListener('touchend', onTouchEnd);
+          document.removeEventListener('touchcancel', onTouchEnd);
+          if (dragState.active) finishDragging();
+        };
+
+        document.addEventListener('touchmove', onTouchMove, { passive: false });
+        document.addEventListener('touchend', onTouchEnd);
+        document.addEventListener('touchcancel', onTouchEnd);
+      }, { passive: true });
+
+      handle.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        startDragging(card, task, e.clientX, e.clientY);
+
+        const onMouseMove = (ev) => {
+          if (dragState.active) moveDragging(ev.clientX, ev.clientY);
+        };
+
+        const onMouseUp = () => {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+          if (dragState.active) finishDragging();
+        };
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+    }
+
+    function startDragging(card, task, clientX, clientY) {
+      const rect = card.getBoundingClientRect();
+      dragState.active = true;
+      dragState.justDragged = true;
+      dragState.taskId = task.id;
+      dragState.sourceEl = card;
+      dragState.offsetX = clientX - rect.left;
+      dragState.offsetY = clientY - rect.top;
+      dragState.hoveredStatus = null;
+      dragState.hoveredTargetTaskId = null;
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(20); } catch (_) {}
+      }
+
+      card.classList.add('is-dragging-source');
+      el.dragHint.classList.remove('hidden');
+
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-amoled-accent">${task.category}</span>
+          <span class="font-mono text-[11px] text-amoled-muted">MOVIENDO</span>
+        </div>
+        <p class="text-[16px] font-semibold text-amoled-text truncate">${task.title}</p>
+      `;
+      document.body.appendChild(ghost);
+      dragState.ghostEl = ghost;
+    }
+
+    function moveDragging(clientX, clientY) {
+      if (!dragState.ghostEl) return;
+
+      dragState.ghostEl.style.left = `${clientX - dragState.offsetX}px`;
+      dragState.ghostEl.style.top = `${clientY - dragState.offsetY}px`;
+
+      document.querySelectorAll('.drop-zone-pill').forEach(z => z.classList.remove('drop-hover'));
+      document.querySelectorAll('.task-card').forEach(c => c.classList.remove('card-drop-target-top'));
+      dragState.hoveredStatus = null;
+      dragState.hoveredTargetTaskId = null;
+
+      const elemBelow = document.elementFromPoint(clientX, clientY);
+      if (!elemBelow) return;
+
+      const zonePill = elemBelow.closest('[data-status-zone]');
+      if (zonePill) {
+        zonePill.classList.add('drop-hover');
+        dragState.hoveredStatus = zonePill.dataset.statusZone;
+        return;
+      }
+
+      const targetCard = elemBelow.closest('.task-card');
+      if (targetCard && targetCard.dataset.taskId !== dragState.taskId) {
+        targetCard.classList.add('card-drop-target-top');
+        dragState.hoveredTargetTaskId = targetCard.dataset.taskId;
+        const col = targetCard.closest('[data-col-status]');
+        if (col) dragState.hoveredStatus = col.dataset.colStatus;
+        return;
+      }
+
+      const colEl = elemBelow.closest('[data-col-status]');
+      if (colEl) {
+        dragState.hoveredStatus = colEl.dataset.colStatus;
+      }
+    }
+
+    function finishDragging() {
+      if (dragState.ghostEl) {
+        dragState.ghostEl.remove();
+        dragState.ghostEl = null;
+      }
+      if (dragState.sourceEl) {
+        dragState.sourceEl.classList.remove('is-dragging-source');
+      }
+
+      document.querySelectorAll('.drop-zone-pill').forEach(z => z.classList.remove('drop-hover'));
+      document.querySelectorAll('.task-card').forEach(c => c.classList.remove('card-drop-target-top'));
+      el.dragHint.classList.add('hidden');
+
+      if (dragState.hoveredStatus && dragState.taskId) {
+        moveTaskToStatus(dragState.taskId, dragState.hoveredStatus, dragState.hoveredTargetTaskId);
+      }
+
+      dragState.active = false;
+      dragState.taskId = null;
+      dragState.sourceEl = null;
+
+      setTimeout(() => {
+        dragState.justDragged = false;
+      }, 60);
+    }
+
+    /**
+     * Modal de Creación / Edición de Tarjetas (sin .focus() automático)
+     */
+    function populateCategorySelect(selectedValue) {
+      el.fieldCategory.innerHTML = '';
+      state.categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.name;
+        opt.textContent = cat.name;
+        el.fieldCategory.appendChild(opt);
+      });
+      if (selectedValue && state.categories.some(c => c.name === selectedValue)) {
+        el.fieldCategory.value = selectedValue;
+      } else if (state.categories.length > 0) {
+        el.fieldCategory.value = state.categories[0].name;
+      }
+    }
+
+    function openTaskModal(task = null) {
+      if (task) {
+        el.modalTaskTitle.textContent = 'Editar Tarjeta';
+        el.fieldId.value = task.id;
+        el.fieldTitle.value = task.title;
+        populateCategorySelect(task.category);
+        el.fieldStatus.value = task.status;
+        el.fieldDue.value = task.dueDate || '';
+        el.fieldPinned.checked = Boolean(task.pinned);
+        el.fieldNote.value = task.note || '';
+        state.modalSubtasks = JSON.parse(JSON.stringify(task.subtasks || []));
+        el.btnDeleteTask.classList.remove('hidden');
+      } else {
+        el.modalTaskTitle.textContent = 'Nueva Tarjeta';
+        el.fieldId.value = '';
+        el.fieldTitle.value = '';
+        const defaultCat = (state.viewFilter !== 'Todo' && state.viewFilter !== 'Archivadas')
+          ? state.viewFilter
+          : state.categories[0]?.name;
+        populateCategorySelect(defaultCat);
+        el.fieldStatus.value = state.activeMobileStatus;
+        el.fieldDue.value = '';
+        el.fieldPinned.checked = false;
+        el.fieldNote.value = '';
+        state.modalSubtasks = [];
+        el.btnDeleteTask.classList.add('hidden');
+      }
+
+      el.newSubtaskInput.value = '';
+      renderModalSubtasks();
+      el.modalTask.classList.remove('hidden');
+    }
+
+    function renderModalSubtasks() {
+      el.modalSubtasksList.innerHTML = '';
+      state.modalSubtasks.forEach((st, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-amoled-bg border border-amoled-border';
+        row.innerHTML = `
+          <span class="text-[14.5px] ${st.done ? 'line-through text-amoled-muted' : 'text-amoled-text'} truncate">${st.text}</span>
+          <button type="button" class="text-amoled-muted hover:text-red-400 p-1 shrink-0" title="Quitar">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        `;
+        row.querySelector('button').onclick = () => {
+          state.modalSubtasks.splice(idx, 1);
+          renderModalSubtasks();
+        };
+        el.modalSubtasksList.appendChild(row);
+      });
+    }
+
+    /**
+     * Modal de Categorías Personalizables (Ícono + Color)
+     */
+    function openCategoriesModal() {
+      el.catNameInput.value = '';
+      renderIconPalettePicker();
+      renderColorPalettePicker();
+      renderCategoriesManageList();
+      el.modalCategories.classList.remove('hidden');
+    }
+
+    function renderIconPalettePicker() {
+      el.iconPalettePicker.innerHTML = '';
+      Object.entries(CATEGORY_ICONS).forEach(([key, svg]) => {
+        const isSelected = state.selectedNewCatIcon === key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-10 rounded-xl border flex items-center justify-center transition ${
+          isSelected
+            ? 'bg-amoled-elevated border-amoled-accent text-amoled-accent'
+            : 'bg-amoled-card border-amoled-border text-amoled-muted hover:text-amoled-text'
+        }`;
+        btn.innerHTML = svg;
+        btn.onclick = () => {
+          state.selectedNewCatIcon = key;
+          renderIconPalettePicker();
+        };
+        el.iconPalettePicker.appendChild(btn);
+      });
+    }
+
+    function renderColorPalettePicker() {
+      el.colorPalettePicker.innerHTML = '';
+      COLOR_PALETTE.forEach(c => {
+        const isSelected = state.selectedNewCatColor === c.hex;
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.title = c.name;
+        swatch.className = `w-8 h-8 rounded-full border-2 flex items-center justify-center transition ${
+          isSelected ? 'border-white scale-110' : 'border-transparent opacity-75'
+        }`;
+        swatch.style.backgroundColor = c.hex;
+        swatch.onclick = () => {
+          state.selectedNewCatColor = c.hex;
+          renderColorPalettePicker();
+        };
+        el.colorPalettePicker.appendChild(swatch);
+      });
+    }
+
+    function renderCategoriesManageList() {
+      el.categoriesManageList.innerHTML = '';
+      state.categories.forEach(cat => {
+        const iconSvg = CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.tag;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-amoled-bg border border-amoled-border';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span style="color: ${cat.color};">${iconSvg}</span>
+            <span class="text-[14.5px] font-medium text-amoled-text">${cat.name}</span>
+          </div>
+          ${!cat.system ? `
+            <button type="button" data-del-cat="${cat.name}" class="text-[13px] text-red-400 hover:underline px-2 py-1">
+              Eliminar
+            </button>
+          ` : `<span class="font-mono text-[11px] text-amoled-muted">Base</span>`}
+        `;
+
+        const delBtn = row.querySelector('[data-del-cat]');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            const fallbackCat = state.categories[0]?.name || 'Personal';
+            state.tasks.forEach(t => {
+              if (t.category === cat.name) t.category = fallbackCat;
+            });
+            state.categories = state.categories.filter(c => c.name !== cat.name);
+            if (state.viewFilter === cat.name) state.viewFilter = 'Todo';
+            saveState();
+            renderCategoryBar();
+            renderCategoriesManageList();
+            renderBoard();
+            showToast(`Categoría "${cat.name}" eliminada`);
+          };
+        }
+
+        el.categoriesManageList.appendChild(row);
+      });
+    }
+
+    /**
+     * Resumen Rápido para WhatsApp
+     */
+    function copyWhatsappSummary() {
+      const activeTasks = state.tasks.filter(t => !t.archived && t.status !== 'terminado');
+      if (activeTasks.length === 0) {
+        showToast('No hay tareas pendientes o en curso');
+        return;
+      }
+
+      const inProgress = activeTasks.filter(t => t.status === 'en_curso');
+      const pending = activeTasks.filter(t => t.status === 'pendiente');
+
+      let lines = ['*NEXO // ECOSISTEMA V1.2*'];
+
+      if (inProgress.length > 0) {
+        lines.push('\n*En curso:*');
+        inProgress.forEach(t => {
+          lines.push(`• [${t.category}] ${t.title}`);
+        });
+      }
+
+      if (pending.length > 0) {
+        lines.push('\n*Pendientes:*');
+        pending.forEach(t => {
+          lines.push(`• [${t.category}] ${t.title}`);
+        });
+      }
+
+      const textToCopy = lines.join('\n');
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+
+      showToast('Resumen copiado para WhatsApp');
+    }
+
+    /**
+     * Eventos de Interfaz
+     */
+    function bindEvents() {
+      el.statusDropZones.querySelectorAll('[data-status-zone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMobileStatus = btn.dataset.statusZone;
+          updateStatusTabsUI();
+        });
+      });
+
+      window.addEventListener('resize', updateStatusTabsUI);
+
+      document.getElementById('btn-toggle-search').onclick = () => {
+        el.searchBarContainer.classList.toggle('hidden');
+        if (el.searchBarContainer.classList.contains('hidden')) {
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.btnClearSearch.classList.add('hidden');
+          renderBoard();
+        }
+      };
+
+      el.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        el.btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        renderBoard();
+      });
+
+      el.btnClearSearch.onclick = () => {
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.btnClearSearch.classList.add('hidden');
+        renderBoard();
+      };
+
+      document.getElementById('btn-whatsapp-summary').onclick = copyWhatsappSummary;
+      document.getElementById('btn-back-to-board').onclick = () => setViewFilter('Todo');
+
+      document.getElementById('btn-new-task').onclick = () => openTaskModal(null);
+      document.getElementById('close-task-modal').onclick = () => el.modalTask.classList.add('hidden');
+      document.getElementById('btn-clear-date').onclick = () => { el.fieldDue.value = ''; };
+
+      const addSubtaskAction = () => {
+        const txt = el.newSubtaskInput.value.trim();
+        if (!txt) return;
+        state.modalSubtasks.push({
+          id: `st-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          text: txt,
+          done: false
+        });
+        el.newSubtaskInput.value = '';
+        renderModalSubtasks();
+      };
+
+      document.getElementById('btn-add-subtask').onclick = addSubtaskAction;
+      el.newSubtaskInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSubtaskAction();
+        }
+      });
+
+      el.taskForm.onsubmit = (e) => {
+        e.preventDefault();
+        const title = el.fieldTitle.value.trim();
+        if (!title) return;
+
+        const existingId = el.fieldId.value;
+        const payload = {
+          id: existingId || `task-${Date.now()}`,
+          title,
+          category: el.fieldCategory.value,
+          status: el.fieldStatus.value,
+          dueDate: el.fieldDue.value,
+          pinned: el.fieldPinned.checked,
+          archived: false,
+          note: el.fieldNote.value.trim(),
+          subtasks: state.modalSubtasks,
+          createdAt: Date.now()
+        };
+
+        if (existingId) {
+          const idx = state.tasks.findIndex(t => t.id === existingId);
+          if (idx !== -1) {
+            payload.createdAt = state.tasks[idx].createdAt;
+            payload.archived = state.tasks[idx].archived;
+            state.tasks[idx] = payload;
+          }
+          showToast('Tarjeta actualizada');
+        } else {
+          state.tasks.unshift(payload);
+          showToast('Tarjeta creada');
+        }
+
+        if (state.viewFilter === 'Archivadas') {
+          state.viewFilter = 'Todo';
+          renderCategoryBar();
+        }
+        state.activeMobileStatus = payload.status;
+        saveState();
+        renderBoard();
+        el.modalTask.classList.add('hidden');
+      };
+
+      el.btnDeleteTask.onclick = () => {
+        const id = el.fieldId.value;
+        if (!id) return;
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        renderCategoryBar();
+        renderBoard();
+        el.modalTask.classList.add('hidden');
+        showToast('Tarjeta eliminada');
+      };
+
+      document.getElementById('close-categories-modal').onclick = () => el.modalCategories.classList.add('hidden');
+
+      el.categoryForm.onsubmit = (e) => {
+        e.preventDefault();
+        const name = el.catNameInput.value.trim();
+        if (!name) return;
+
+        if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase()) || name === 'Todo' || name === 'Archivadas') {
+          showToast('Esa categoría ya existe');
+          return;
+        }
+
+        state.categories.push({
+          name,
+          color: state.selectedNewCatColor,
+          icon: state.selectedNewCatIcon,
+          system: false
+        });
+        saveState();
+        renderCategoryBar();
+        renderCategoriesManageList();
+        el.catNameInput.value = '';
+        showToast(`Categoría "${name}" creada`);
+      };
+
+      document.getElementById('btn-backup').onclick = () => el.modalBackup.classList.remove('hidden');
+      document.getElementById('close-backup').onclick = () => el.modalBackup.classList.add('hidden');
+
+      document.getElementById('btn-export-json').onclick = () => {
+        const exportObj = {
+          app: 'NEXO // ECOSISTEMA V1.2',
+          exportedAt: new Date().toISOString(),
+          categories: state.categories,
+          tasks: state.tasks
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `nexo_respaldo_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON descargado');
+      };
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const importedTasks = Array.isArray(parsed) ? parsed : parsed.tasks;
+            if (!Array.isArray(importedTasks)) throw new Error('Formato inválido');
+            state.tasks = importedTasks.map(t => ({ pinned: false, archived: false, ...t }));
+            if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+              state.categories = parsed.categories.map(c => ({ icon: 'tag', ...c }));
+            }
+            saveState();
+            renderCategoryBar();
+            renderBoard();
+            el.modalBackup.classList.add('hidden');
+            showToast(`Importadas ${importedTasks.length} tarjetas`);
+          } catch (_) {
+            showToast('Archivo JSON no válido');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-tokens').onclick = () => el.modalTokens.classList.remove('hidden');
+      document.getElementById('close-tokens').onclick = () => el.modalTokens.classList.add('hidden');
+
+      document.getElementById('btn-copy-tokens').onclick = () => {
+        const spec = `:root {
+  --bg-primary: #000000;
+  --bg-surface: #0a0a0c;
+  --bg-elevated: #141418;
+  --border-subtle: #1c1c21;
+  --text-primary: #f4f4f6;
+  --text-secondary: #8e8e93;
+  --accent-primary: #38bdf8;
+  --radius-card: 18px;
+}`;
+        const tempArea = document.createElement('textarea');
+        tempArea.value = spec;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        showToast('Variables CSS copiadas');
+      };
+
+      [el.modalTask, el.modalCategories, el.modalBackup, el.modalTokens].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+    }
+
+    // Arranque
+    loadState();
+    renderCategoryBar();
+    renderBoard();
+    bindEvents();
+  </script>
+</body>
+</html>
